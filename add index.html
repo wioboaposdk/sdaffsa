@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- 微信分享优化 -->
+    <meta property="og:title" content="汇赢宝额度·尊享邀请函">
+    <meta property="og:description" content="输入身份证号，查询您的专属海外配置额度，尊享顶级绩优荣誉。">
+    <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23b37b2e'/%3E%3Ctext x='50' y='68' font-size='40' text-anchor='middle' fill='%23f7e5c2' font-family='Arial'%3E✦%3C/text%3E%3C/svg%3E">
+    <meta property="og:url" content="">
+    <meta name="twitter:card" content="summary">
+    <title>汇赢宝额度·尊享邀请函</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 10% 20%, #2c0f0a, #1a0705, #0d0302);
+            background-attachment: fixed;
+            font-family: 'Playfair Display', 'Times New Roman', 'Georgia', 'PingFang SC', 'Microsoft YaHei', serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" opacity="0.1"><path fill="none" stroke="%23d4af37" stroke-width="1.5" d="M0 200 L800 200 M0 400 L800 400 M0 600 L800 600 M0 800 L800 800 M0 1000 L800 1000 M200 0 L200 1200 M400 0 L400 1200 M600 0 L600 1200"/><circle cx="400" cy="300" r="80" stroke="%23d4af37" fill="none" stroke-width="1.2"/><circle cx="400" cy="700" r="100" stroke="%23d4af37" fill="none" stroke-width="1.2"/></svg>');
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .luxury-container {
+            position: relative;
+            z-index: 2;
+            max-width: 580px;
+            width: 100%;
+            background: rgba(10, 5, 3, 0.45);
+            backdrop-filter: blur(3px);
+            border-radius: 56px;
+            padding: 28px 24px 40px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,215,0,0.2);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            transition: all 0.3s ease;
+        }
+        .heraldic-header { text-align: center; margin-bottom: 28px; position: relative; }
+        .heraldic-header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            color: #e4c580;
+            text-shadow: 0 2px 8px #00000044, 0 0 8px #b67e2e;
+            font-weight: 600;
+            word-break: keep-all;
+        }
+        .heraldic-header h1 i { font-size: 1.6rem; margin: 0 8px; color: #e7b42c; }
+        .subtitle {
+            color: #c9aa5f;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            border-top: 1px solid rgba(212,175,55,0.5);
+            display: inline-block;
+            padding-top: 8px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        .input-panel {
+            background: rgba(20, 12, 8, 0.7);
+            border-radius: 48px;
+            padding: 20px 20px;
+            margin-bottom: 32px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #b58f3a;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,215,0,0.2);
+        }
+        .input-group { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+        .input-wrapper { flex: 3; min-width: 180px; position: relative; }
+        .input-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #e4b55a;
+            font-size: 1.2rem;
+        }
+        .agent-input {
+            width: 100%;
+            background: #221a14;
+            border: 1px solid #c6a15b;
+            padding: 14px 18px 14px 48px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-family: monospace;
+            color: #f7e5c2;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .agent-input:focus {
+            border-color: #f3c26b;
+            box-shadow: 0 0 12px rgba(243,194,107,0.5);
+            background: #2f2018;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #dbb45c, #b37b2e);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #231f1b;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 1px;
+        }
+        .btn-gold:active { transform: scale(0.96); background: linear-gradient(135deg, #c49d48, #9f6424); }
+        .upload-area {
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: #cfb069;
+            border-top: 1px dashed #b88d40;
+            padding-top: 16px;
+        }
+        .file-label {
+            background: rgba(0,0,0,0.5);
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid #c9a03d;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .file-label:hover { background: #c9a03d30; }
+        .error-msg {
+            color: #e6b422;
+            background: #2e1a10b3;
+            font-size: 0.75rem;
+            margin-top: 12px;
+            padding: 6px 12px;
+            border-radius: 50px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+        .invitation-card {
+            background: linear-gradient(145deg, #fef9ef, #fff7ea);
+            border-radius: 48px 32px 56px 32px;
+            padding: 28px 24px 32px;
+            margin-top: 12px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5), 0 0 0 2px #efcf87, 0 0 0 6px rgba(100, 60, 20, 0.5);
+            position: relative;
+            transform: translateY(30px) scale(0.92);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            pointer-events: none;
+            backdrop-filter: blur(2px);
+        }
+        .invitation-card.show {
+            transform: translateY(0px) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .invitation-card::before { content: "✦"; font-size: 2rem; color: #dbb45c; position: absolute; top: -18px; left: 30px; text-shadow: 0 0 4px gold; }
+        .invitation-card::after { content: "✦"; font-size: 2rem; color: #dbb45c; position: absolute; bottom: -18px; right: 30px; text-shadow: 0 0 4px gold; }
+        .card-header { text-align: center; border-bottom: 2px solid #d6a447; display: inline-block; width: 100%; margin-bottom: 20px; }
+        .invite-title {
+            font-size: 1.5rem;
+            letter-spacing: 4px;
+            font-weight: 600;
+            color: #ad6b35;
+            background: linear-gradient(135deg, #b67f3a, #e7b551);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+        .honor-badge { margin-top: 8px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+        .honor-tag {
+            background: linear-gradient(135deg, #f9e0a0, #e8bc6e);
+            color: #2c1a0c;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 4px 14px;
+            border-radius: 40px;
+            letter-spacing: 1px;
+            box-shadow: inset 0 1px 1px #fff6cf, 0 2px 4px #00000033;
+        }
+        .agent-detail { text-align: center; margin: 20px 0 12px; }
+        .greeting { font-size: 1rem; color: #836e42; letter-spacing: 2px; }
+        .agent-name {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #432915;
+            margin: 10px 0 5px;
+            font-family: 'Playfair Display', serif;
+            text-shadow: 2px 2px 4px rgba(199, 147, 60, 0.3);
+        }
+        .quota-area {
+            background: #efe3cd;
+            border-radius: 48px;
+            padding: 18px 12px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid #e5bf7a;
+            box-shadow: inset 0 0 6px #ccaa66, 0 6px 12px rgba(0,0,0,0.1);
+        }
+        .quota-label { font-size: 0.8rem; text-transform: uppercase; color: #b48b42; letter-spacing: 2px; }
+        .quota-amount { font-size: 2.3rem; font-weight: 800; color: #c4822b; font-family: monospace; word-break: break-word; }
+        .global-hint { display: flex; justify-content: center; gap: 16px; margin-top: 16px; font-size: 0.7rem; color: #a07d48; }
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.65rem;
+            color: #cba456;
+            border-top: 1px dashed #e5bf7a;
+            padding-top: 16px;
+        }
+        i.fa, i.far { margin-right: 5px; }
+        .spark {
+            position: absolute;
+            pointer-events: none;
+            background: radial-gradient(circle, #ffdd99, #d4af37);
+            border-radius: 50%;
+            opacity: 0;
+            animation: floatSpark 3s infinite;
+        }
+        @keyframes floatSpark {
+            0% { transform: scale(0); opacity: 0; }
+            50% { opacity: 0.4; transform: scale(1);}
+            100% { transform: scale(0); opacity: 0;}
+        }
+        @media (max-width: 550px) {
+            .luxury-container { padding: 20px 16px; }
+            .agent-name { font-size: 1.6rem; }
+            .quota-amount { font-size: 1.8rem; }
+            .btn-gold { padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="luxury-container">
+    <div class="heraldic-header">
+        <h1><i class="fas fa-crown"></i> 汇赢宝额度 <i class="fas fa-globe-americas"></i></h1>
+        <div class="subtitle">OVERSEAS WEALTH INVITATION</div>
+    </div>
+
+    <div class="input-panel">
+        <div class="input-group">
+            <div class="input-wrapper">
+                <i class="fas fa-id-card"></i>
+                <input type="text" id="agentId" class="agent-input" placeholder="" autocomplete="off">
+            </div>
+            <button id="searchBtn" class="btn-gold"><i class="fas fa-envelope-open-text"></i> 开启测额</button>
+        </div>
+        <div class="upload-area">
+            <label class="file-label" for="excelUpload">
+                <i class="fas fa-upload"></i>
+            </label>
+            <input type="file" id="excelUpload" accept=".xlsx, .xls, .csv" style="display:none" />
+        </div>
+        <div id="msgArea" class="error-msg" style="display: none;"></div>
+    </div>
+
+    <div id="invitationCard" class="invitation-card">
+        <div class="card-header">
+            <div class="invite-title">✦ 尊享额度 ✦</div>
+            <div class="honor-badge" id="honorBadgeContainer"></div>
+        </div>
+        <div class="agent-detail">
+            <div class="greeting"><i class="fas fa-feather-alt"></i> 致 顶尖伙伴</div>
+            <div class="agent-name" id="agentNameDisplay">——</div>
+        </div>
+        <div class="quota-area">
+            <div class="quota-label"><i class="fas fa-chart-line"></i> 可分配海外配置额度</div>
+            <div class="quota-amount" id="quotaAmountDisplay">¥ 0</div>
+            <div class="global-hint">
+                <span><i class="fas fa-chart-pie"></i> 全球多元配置</span>
+            </div>
+        </div>
+        <div class="footer-note">
+            <i class="fas fa-star-of-life"></i> 顶级绩优专属 · 稀缺配额先到先得 <i class="fas fa-star-of-life"></i>
+        </div>
+    </div>
+</div>
+
+<script>
+    let agentDataMap = new Map();
+
+    // 内置数据源（分配额度明细表共71条）
+    const builtinData = [
+        { id: "500234200304020414", name: "罗坤毅", amount: 500000 },
+        { id: "420621198906176627", name: "魏华", amount: 50000 },
+        { id: "51021419720527172X", name: "邝晓霞", amount: 500000 },
+        { id: "510202197204171828", name: "黄静", amount: 500000 },
+        { id: "500228198602196162", name: "蒋春花", amount: 500000 },
+        { id: "510225197102206465", name: "杨琼丽", amount: 2000000 },
+        { id: "51021319741218442X", name: "喻冬梅", amount: 500000 },
+        { id: "510212196911234128", name: "鲁月荣", amount: 400000 },
+        { id: "510223197408154925", name: "陈维", amount: 500000 },
+        { id: "510229197602010746", name: "刘晓红", amount: 300000 },
+        { id: "50024319851201260X", name: "白书兰", amount: 500000 },
+        { id: "510219198008207522", name: "何光美", amount: 500000 },
+        { id: "510227197010018195", name: "刘玉兵", amount: 500000 },
+        { id: "51232219760629564X", name: "冷家会", amount: 500000 },
+        { id: "510227198306031924", name: "马孝英", amount: 500000 },
+        { id: "512923196903033544", name: "邓红玉", amount: 500000 },
+        { id: "513822198309128848", name: "王朝霞", amount: 2000000 },
+        { id: "510222197002092625", name: "熊世群", amount: 50000 },
+        { id: "500239198401273722", name: "许碧华", amount: 500000 },
+        { id: "511224198204276287", name: "秦江丽", amount: 500000 },
+        { id: "510213196312082026", name: "刘春丽", amount: 100000 },
+        { id: "513434198506273802", name: "张丽", amount: 500000 },
+        { id: "422127198407016728", name: "陈秀", amount: 500000 },
+        { id: "500235198604106339", name: "伍修兵", amount: 500000 },
+        { id: "51302119730226106X", name: "向静", amount: 500000 },
+        { id: "500230198501261588", name: "余海燕", amount: 100000 },
+        { id: "510202196501231829", name: "刘兴年", amount: 100000 },
+        { id: "51021219621120202X", name: "李红", amount: 100000 },
+        { id: "510283198107086640", name: "董红丹", amount: 2000000 },
+        { id: "510224197212221125", name: "龙红萍", amount: 1000000 },
+        { id: "510214197410274823", name: "(姓名缺失)", amount: 130000 },
+        { id: "510281198004176122", name: "侯自兰", amount: 1000000 },
+        { id: "510223198110265328", name: "陈雪", amount: 300000 },
+        { id: "513523198210140046", name: "冉宝剑", amount: 2000000 },
+        { id: "510211197107256121", name: "方晓玲", amount: 200000 },
+        { id: "51022819700428766X", name: "胡群", amount: 60000 },
+        { id: "51070219701128791X", name: "王劲", amount: 360000 },
+        { id: "500102198711208725", name: "况小奉", amount: 200000 },
+        { id: "500230198606181621", name: "谭小连", amount: 500000 },
+        { id: "510215197305296621", name: "刘光玲", amount: 500000 },
+        { id: "1180149338", name: "蒋红敏", amount: 500000 },
+        { id: "512224197604204668", name: "肖章玲", amount: 100000 },
+        { id: "500113198601064846", name: "陈玲", amount: 100000 },
+        { id: "500224198309167666", name: "李忠霞", amount: 60000 },
+        { id: "510223198101095443", name: "张绍银", amount: 500000 },
+        { id: "510229197711235988", name: "李雪芳", amount: 2000000 },
+        { id: "510722198501057623", name: "敬先英", amount: 100000 },
+        { id: "510213198203079425", name: "张燕", amount: 100000 },
+        { id: "510222197809090428", name: "刘政君", amount: 50000 },
+        { id: "510227197803121766", name: "何小会", amount: 300000 },
+        { id: "510230198211285663", name: "钟世亚", amount: 500000 },
+        { id: "360402197511130068", name: "王丽", amount: 500000 },
+        { id: "510212197703095025", name: "刘巧宁", amount: 5000000 },
+        { id: "51302319711009778X", name: "唐泽蓉", amount: 2000000 },
+        { id: "510223197109178329", name: "刘丽", amount: 400000 },
+        { id: "510232197602116128", name: "程友利", amount: 800000 },
+        { id: "51232419761104344X", name: "隆成琼", amount: 60000 },
+        { id: "510221196506304520", name: "张亚玲", amount: 450000 },
+        { id: "1180697949", name: "王泓隐", amount: 500000 },
+        { id: "51020319770307042X", name: "黄家莲", amount: 100000 },
+        { id: "510225197502152830", name: "杨秧", amount: 1000000 },
+        { id: "370181198806187163", name: "黄立梅", amount: 500000 },
+        { id: "51092119730915452X", name: "蒋小琼", amount: 300000 },
+        { id: "511026197612066622", name: "凌琴", amount: 1000000 },
+        { id: "510227198110022364", name: "周均", amount: 200000 },
+        { id: "51032119740425258X", name: "邓秀英", amount: 1280000 },
+        { id: "512225197709151546", name: "李云秀", amount: 100000 },
+        { id: "511126197310062613", name: "吴大均", amount: 2000000 },
+        { id: "510213197404031634", name: "彭鉴明", amount: 2000000 },
+        { id: "510221197608095429", name: "张杨梅", amount: 30000 },
+        { id: "41041119820226560X", name: "李凯娟", amount: 500000 }
+    ];
+
+    // 加载内置数据
+    function loadDefaultData() {
+        agentDataMap.clear();
+        for (const item of builtinData) {
+            const cleanId = String(item.id).trim();
+            agentDataMap.set(cleanId, { name: item.name, amount: Number(item.amount) });
+        }
+        console.log(`内置数据加载完成，共 ${agentDataMap.size} 条代理人记录`);
+    }
+
+    function formatMoney(amount) {
+        if (amount === undefined || amount === null) return '¥ 0';
+        const num = Number(amount);
+        if (isNaN(num)) return '¥ 0';
+        return '¥ ' + num.toLocaleString('en-US');
+    }
+
+    // 头衔生成：绩优先锋团不再受额度限制，始终添加
+    function generateHonorTitles(amount) {
+        let titles = ["🏆 顶级绩优", "🌍 境外投资规划师"];
+        if (amount >= 3000000) {
+            titles.push("👑 至尊钻石会员");
+        } else if (amount >= 1000000) {
+            titles.push("💎 百万圆桌COT");
+        } else {
+            titles.push("⭐ 荣誉钻石会员");
+        }
+        // 无条件添加绩优先锋团
+        titles.push("🌐 绩优先锋团");
+        
+        const unique = [...new Map(titles.map(t => [t, t])).values()];
+        return unique.slice(0, 4);
+    }
+
+    function renderInvitation(agentId) {
+        const card = document.getElementById('invitationCard');
+        const agentInfo = agentDataMap.get(agentId);
+        if (!agentInfo) {
+            card.classList.remove('show');
+            showMessage(`未找到身份证号 ${agentId} 的代理人信息，请确认或导入Excel`, true);
+            return false;
+        }
+        const { name, amount } = agentInfo;
+        document.getElementById('agentNameDisplay').innerText = name;
+        document.getElementById('quotaAmountDisplay').innerHTML = formatMoney(amount);
+        const honorTags = generateHonorTitles(amount);
+        const honorContainer = document.getElementById('honorBadgeContainer');
+        honorContainer.innerHTML = honorTags.map(tag => `<span class="honor-tag"><i class="fas fa-medal"></i> ${tag}</span>`).join('');
+        card.classList.remove('show');
+        setTimeout(() => { card.classList.add('show'); }, 20);
+        hideMessage();
+        return true;
+    }
+
+    function searchAgent() {
+        let inputId = document.getElementById('agentId').value.trim();
+        if (inputId === "") {
+            showMessage("请先输入保险代理人身份证号", true);
+            document.getElementById('invitationCard').classList.remove('show');
+            return;
+        }
+        let matchedKey = null;
+        if (agentDataMap.has(inputId)) {
+            matchedKey = inputId;
+        } else {
+            for (let key of agentDataMap.keys()) {
+                if (String(key) === String(inputId)) {
+                    matchedKey = key;
+                    break;
+                }
+            }
+        }
+        if (matchedKey) {
+            renderInvitation(matchedKey);
+        } else {
+            document.getElementById('invitationCard').classList.remove('show');
+            showMessage(`❌ 未找到身份证号“${inputId}”的专属额度，请核对或导入正确数据`, true);
+        }
+    }
+
+    let msgTimeout;
+    function showMessage(msg, isError = true) {
+        const msgDiv = document.getElementById('msgArea');
+        msgDiv.style.display = 'block';
+        msgDiv.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${msg}`;
+        msgDiv.style.color = isError ? '#ffcf7a' : '#d9c183';
+        if (msgTimeout) clearTimeout(msgTimeout);
+        msgTimeout = setTimeout(() => { hideMessage(); }, 3500);
+    }
+    function hideMessage() {
+        const msgDiv = document.getElementById('msgArea');
+        msgDiv.style.display = 'none';
+        msgDiv.innerHTML = '';
+    }
+
+    // 导入新数据 → 完全替换原数据
+    function handleExcelUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+            if (!rows || rows.length < 2) {
+                showMessage("Excel至少包含标题行和数据行", true);
+                return;
+            }
+            const headerRow = rows[0];
+            let idCol = -1, nameCol = -1, amountCol = -1;
+            for (let i = 0; i < headerRow.length; i++) {
+                const cell = String(headerRow[i]).toLowerCase();
+                if (cell.includes('身份证') || cell.includes('证件号') || cell === 'id') idCol = i;
+                if (cell.includes('姓名') || cell === 'name') nameCol = i;
+                if (cell.includes('额度') || cell.includes('金额') || cell.includes('争夺') || cell === 'amount') amountCol = i;
+            }
+            if (idCol === -1 || nameCol === -1 || amountCol === -1) {
+                showMessage("Excel需包含「身份证号/工号、姓名、可分配额度」列", true);
+                return;
+            }
+            const newMap = new Map();
+            let validCount = 0;
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row || row.length === 0) continue;
+                let rawId = row[idCol] !== undefined && row[idCol] !== "" ? String(row[idCol]).trim() : "";
+                let rawName = row[nameCol] ? String(row[nameCol]).trim() : "";
+                let rawAmount = row[amountCol];
+                if (rawId === "" || rawName === "") continue;
+                let amountNum = 0;
+                if (rawAmount !== undefined && rawAmount !== "") {
+                    if (typeof rawAmount === 'number') amountNum = rawAmount;
+                    else {
+                        const cleaned = String(rawAmount).replace(/[￥$,]/g, '');
+                        amountNum = parseFloat(cleaned);
+                        if (isNaN(amountNum)) amountNum = 0;
+                    }
+                }
+                if (amountNum > 0 || rawAmount === 0) {
+                    newMap.set(rawId, { name: rawName, amount: amountNum });
+                    validCount++;
+                }
+            }
+            if (validCount === 0) {
+                showMessage("未检测到有效数据，请确保身份证号、姓名及额度完整", true);
+                return;
+            }
+            agentDataMap = newMap;
+            document.getElementById('invitationCard').classList.remove('show');
+            document.getElementById('agentNameDisplay').innerText = '——';
+            document.getElementById('quotaAmountDisplay').innerHTML = '¥ 0';
+            document.getElementById('honorBadgeContainer').innerHTML = '';
+            showMessage(`成功导入 ${validCount} 条代理人数据（已替换原有数据），可输入身份证号查询`, false);
+        };
+        reader.onerror = () => { showMessage("文件读取失败", true); };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function addParticleSpark() {
+        const container = document.querySelector('.luxury-container');
+        for (let i = 0; i < 12; i++) {
+            let spark = document.createElement('div');
+            spark.classList.add('spark');
+            const size = Math.random() * 5 + 2;
+            spark.style.width = size + 'px';
+            spark.style.height = size + 'px';
+            spark.style.left = Math.random() * 100 + '%';
+            spark.style.top = Math.random() * 100 + '%';
+            spark.style.animationDelay = Math.random() * 4 + 's';
+            spark.style.animationDuration = Math.random() * 2 + 2 + 's';
+            container.appendChild(spark);
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadDefaultData();
+        addParticleSpark();
+        const searchBtn = document.getElementById('searchBtn');
+        searchBtn.addEventListener('click', searchAgent);
+        const agentInput = document.getElementById('agentId');
+        agentInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') searchAgent(); });
+        const fileInput = document.getElementById('excelUpload');
+        const fileLabel = document.querySelector('.file-label');
+        fileLabel.addEventListener('click', () => { fileInput.click(); });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleExcelUpload(e.target.files[0]);
+            }
+            fileInput.value = '';
+        });
+        const initCard = document.getElementById('invitationCard');
+        initCard.classList.remove('show');
+    });
+</script>
+</body>
+</html>
